@@ -305,7 +305,12 @@ public final class StandoffObbHelper {
             // Fallback: maybe the user granted MANAGE_EXTERNAL_STORAGE and the obb is in a readable legacy location.
             File fallback = findObbInLegacyLocations();
             if (fallback != null && fallback.canRead()) {
-                return copyFromFile(fallback);
+                try {
+                    return copyFromFile(fallback);
+                } catch (Throwable t) {
+                    Log.e(TAG, "copyFromFile failed", t);
+                    return "OBB copy failed: " + t.getMessage();
+                }
             }
             return "OBB file not found (expected main.*.com.axlebolt.standoff2.obb)";
         }
