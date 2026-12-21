@@ -5,6 +5,10 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,10 +21,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Accept licenses
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+      - name: Show SDK
+        run: ls $ANDROID_HOME; ls $ANDROID_HOME/platforms | tail -3; ls $ANDROID_HOME/ndk 2>/dev/null | tail -3
       - name: chmod gradlew
         run: chmod +x ./gradlew
       - name: Build debug APK
