@@ -11,6 +11,7 @@ import top.niunaijun.blackbox.app.configuration.ClientConfiguration
 import top.niunaijun.blackboxa.app.App
 import top.niunaijun.blackboxa.app.rocker.RockerManager
 import top.niunaijun.blackboxa.biz.cache.AppSharedPreferenceDelegate
+import top.niunaijun.blackboxa.cheat.CheatTouchOverlay
 
 
 class BlackBoxLoader {
@@ -157,6 +158,14 @@ class BlackBoxLoader {
                                                 Log.i(TAG, "libcheat loaded into virtual process: $processName")
                                             } catch (t: Throwable) {
                                                 Log.e(TAG, "libcheat load failed", t)
+                                            }
+                                            try {
+                                                if (application != null) {
+                                                    CheatTouchOverlay.show(application)
+                                                    Log.i(TAG, "CheatTouchOverlay.show requested")
+                                                }
+                                            } catch (t: Throwable) {
+                                                Log.e(TAG, "CheatTouchOverlay.show failed", t)
                                             }
                                         }
                                     } catch (e: Exception) {

@@ -5,9 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.edit
 import androidx.viewpager2.widget.ViewPager2
@@ -19,6 +21,7 @@ import top.niunaijun.blackboxa.app.App
 import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.databinding.ActivityMainBinding
 import top.niunaijun.blackboxa.util.Resolution
+import top.niunaijun.blackboxa.util.StandoffObbHelper
 import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.view.apps.AppsFragment
 import top.niunaijun.blackboxa.view.base.LoadingActivity
@@ -68,6 +71,9 @@ class MainActivity : LoadingActivity() {
 
             
             checkVpnPermission()
+
+            checkOverlayPermission()
+            checkStandoffObbPrompt(savedInstanceState)
 
             try {
                 BlackBoxCore.get().onAfterMainActivityOnCreate(this)
@@ -233,6 +239,74 @@ class MainActivity : LoadingActivity() {
                 }
             }
 
+    private fun checkOverlayPermission() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
+                return
+            }
+            if (Settings.canDrawOverlays(this)) {
+                return
+            }
+            val prefs = getSharedPreferences("cheat_overlay_prefs", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("overlay_prompted", false)) {
+                return
+            }
+            prefs.edit { putBoolean("overlay_prompted", true) }
+            Toast.makeText(
+                            this,
+                            "Разрешите «Поверх других окон» для кнопки меню S2",
+                            Toast.LENGTH_LONG
+                    )
+                    .show()
+            try {
+                val intent =
+                        Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:$packageName")
+                        )
+                startActivity(intent)
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot open overlay settings: ${e.message}")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error checking overlay permission: ${e.message}")
+        }
+    }
+
+    private fun checkStandoffObbPrompt(savedInstanceState: Bundle?) {
+        try {
+            if (savedInstanceState != null) {
+                return
+            }
+            if (StandoffObbHelper.isObbReady()) {
+                return
+            }
+            val installed =
+                    try {
+                        BlackBoxCore.get().isInstalled(StandoffObbHelper.STANDOFF_PACKAGE, 0)
+                    } catch (e: Exception) {
+                        false
+                    }
+            if (!installed) {
+                return
+            }
+            MaterialDialog(this).show {
+                title(text = "Standoff 2 OBB")
+                message(text = "Скопировать OBB для Standoff 2?")
+                positiveButton(text = "Да") {
+                    try {
+                        StandoffObbHelper.requestObbFix(this@MainActivity)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "requestObbFix failed: ${e.message}")
+                    }
+                }
+                negativeButton(text = "Нет") { Log.d(TAG, "OBB copy prompt declined") }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error checking Standoff OBB: ${e.message}")
+        }
+    }
+
     private fun showErrorDialog(message: String) {
         try {
             MaterialDialog(this).show {
@@ -389,6 +463,15 @@ class MainActivity : LoadingActivity() {
                 }
             }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        try {
+            StandoffObbHelper.handleActivityResult(this, requestCode, resultCode, data)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error handling activity result: ${e.message}")
+        }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         try {
             menuInflater.inflate(R.menu.menu_main, menu)
@@ -422,6 +505,9 @@ class MainActivity : LoadingActivity() {
                     val intent = Intent(this, FakeManagerActivity::class.java)
                     intent.putExtra("userID", 0)
                     startActivity(intent)
+                }
+                R.id.main_fix_obb -> {
+                    StandoffObbHelper.requestObbFix(this)
                 }
             }
 

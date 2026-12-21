@@ -19,6 +19,11 @@
             app:showAsAction="never" />
 
     <item
+            android:id="@+id/main_fix_obb"
+            android:title="Fix Standoff OBB"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/main_tg"
             android:title="@string/tg_group"
             app:showAsAction="never" />

@@ -134,12 +134,13 @@ public class IOCore {
             if (BlackBoxCore.getContext().getExternalCacheDir() != null && context.getExternalCacheDir() != null) {
                 File external = BEnvironment.getExternalUserDir(BlackBoxCore.getUserId());
                 if ("com.axlebolt.standoff2".equals(packageName)) {
-                    // Standoff 2: keep /sdcard real (All files access), redirect only OBB
-                    // and the app's own external data dir to the virtual external dir.
-                    rule.put("/storage/emulated/0/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
-                    rule.put("/sdcard/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
-                    rule.put("/storage/emulated/0/SdCard/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
-                    rule.put("/sdcard/SdCard/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
+                    // Standoff 2: keep /sdcard real (All files access), redirect OBB
+                    // (Android/obb is not readable directly on Android 11+) to the
+                    // UnrealHax-style public copy dir, and own external data to the
+                    // virtual external dir.
+                    String obbDir = "/storage/emulated/0/SdCard/Android/obb/com.axlebolt.standoff2";
+                    rule.put("/storage/emulated/0/Android/obb/com.axlebolt.standoff2", obbDir);
+                    rule.put("/sdcard/Android/obb/com.axlebolt.standoff2", obbDir);
                     String extData = BEnvironment.getExternalDataDir(packageName, BlackBoxCore.getUserId()).getAbsolutePath();
                     rule.put("/storage/emulated/0/Android/data/com.axlebolt.standoff2", extData);
                     rule.put("/sdcard/Android/data/com.axlebolt.standoff2", extData);
