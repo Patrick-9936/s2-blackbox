@@ -138,6 +138,8 @@ public class IOCore {
                     // and the app's own external data dir to the virtual external dir.
                     rule.put("/storage/emulated/0/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
                     rule.put("/sdcard/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
+                    rule.put("/storage/emulated/0/SdCard/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
+                    rule.put("/sdcard/SdCard/Android/obb/com.axlebolt.standoff2", "/storage/emulated/0/MT2/apks");
                     String extData = BEnvironment.getExternalDataDir(packageName, BlackBoxCore.getUserId()).getAbsolutePath();
                     rule.put("/storage/emulated/0/Android/data/com.axlebolt.standoff2", extData);
                     rule.put("/sdcard/Android/data/com.axlebolt.standoff2", extData);
