@@ -23,6 +23,12 @@ jobs:
           cache: gradle
       - name: Show SDK
         run: ls $ANDROID_HOME; ls $ANDROID_HOME/platforms | tail -3; ls $ANDROID_HOME/ndk 2>/dev/null | tail -3
+      - name: Accept licenses and install NDK
+        run: |
+          SDKMANAGER=$(ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | tail -1)
+          echo "sdkmanager: $SDKMANAGER"
+          yes | $SDKMANAGER --licenses >/dev/null 2>&1 || true
+          $SDKMANAGER "ndk;29.0.13846066" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -5
       - name: chmod gradlew
         run: chmod +x ./gradlew
       - name: Build debug APK
